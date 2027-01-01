@@ -1,26 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Clock, Cloud, MapPin } from "lucide-react";
+import { ChevronDown, Clock, Cloud } from "lucide-react";
 import { frameLabel } from "@/lib/format";
-import type { CollectionSummary, Coordinates, ImageRecord } from "@/lib/types";
+import type { CollectionSummary, ImageRecord } from "@/lib/types";
 
 const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-const coordinateLabel = ({ latitude, longitude }: Coordinates) =>
-  `${Math.abs(latitude).toFixed(4)}° ${latitude < 0 ? "S" : "N"}, ${Math.abs(longitude).toFixed(4)}° ${longitude < 0 ? "W" : "E"}`;
-
 /**
  * One catalogue record in a grid: status and measured cover over the image,
- * then the sequence's cloud type, which frame this is, the station,
- * coordinates, capture date, and the model's cloud-type reading.
+ * then the sequence's cloud type, which frame this is, capture date, and the
+ * model's cloud-type reading.
  *
- * The heading names the cloud and the pin line names the station - never the
- * other way round, and never one of them twice. Coordinates have a line of
- * their own, so the pin line uses the bare station name rather than the
- * collection's "station · lat, lon" label. Anything missing is said to be
- * missing rather than filled in. "Processed" means a mask exists; cover is
- * measured from it, so a frame without one shows no cover chip.
+ * The station and its coordinates are deliberately left off. Anything missing
+ * is said to be missing rather than filled in. "Processed" means a mask
+ * exists; cover is measured from it, so a frame without one shows no cover
+ * chip.
  */
 export function FrameCard({
   image,
@@ -28,16 +23,14 @@ export function FrameCard({
   priority = false,
 }: {
   image: ImageRecord;
-  /** The frame's capture sequence, for its cloud type, station and coordinates. */
-  site?: Pick<CollectionSummary, "title" | "locationName" | "coordinates">;
+  /** The frame's capture sequence, for its cloud type. */
+  site?: Pick<CollectionSummary, "title" | "locationName">;
   priority?: boolean;
 }) {
-  const station = site?.locationName ?? undefined;
-  const coordinates = image.coordinates ?? site?.coordinates ?? undefined;
   const captured = image.capturedAt ? new Date(image.capturedAt) : undefined;
-  // An unnamed sequence's public title falls back to its station; repeating
-  // that as the heading would print the station twice.
-  const cloud = site?.title && site.title !== station ? site.title : undefined;
+  // An unnamed sequence's public title falls back to its station;
+  // that is a place, not a cloud, so the frame label heads the card instead.
+  const cloud = site?.title && site.title !== site.locationName ? site.title : undefined;
   const heading = cloud ?? frameLabel(image);
   const cover = image.cloudFraction != null ? Math.round(image.cloudFraction * 100) : undefined;
   const prediction = image.predictions?.[0];
@@ -75,13 +68,6 @@ export function FrameCard({
               {frameLabel(image)}
             </p>
           ) : null}
-          <p className={`flex items-center gap-1.5 font-mono text-[.7rem] sm:text-xs ${station ? "text-muted" : "text-muted-soft"}`}>
-            <MapPin size={13} className="shrink-0 text-rose-600" aria-hidden />
-            {station ?? "Station not recorded"}
-          </p>
-          <p className={`font-mono text-[.66rem] sm:text-[.7rem] ${coordinates ? "text-muted" : "text-muted-soft"}`}>
-            {coordinates ? coordinateLabel(coordinates) : "Coordinates not recorded"}
-          </p>
           <p className={`flex items-center gap-1.5 font-mono text-[.7rem] sm:text-xs ${captured ? "text-muted" : "text-muted-soft"}`}>
             <Clock size={13} className="shrink-0" aria-hidden />
             {captured ? `${DATE.format(captured)} · ${TIME.format(captured)} UTC` : "Time not recorded"}
