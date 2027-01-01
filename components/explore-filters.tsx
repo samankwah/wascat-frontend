@@ -247,8 +247,7 @@ export function ExploreShell({
               </button>
               <label className="flex items-center gap-2 text-xs font-semibold text-muted">
                 <span className="sr-only sm:not-sr-only">Sort by</span>
-                <select className="field-select explore-sort h-10 w-auto rounded-lg text-sm" value={value("sort") || "mixed"} onChange={(event) => update("sort", event.target.value === "mixed" ? "" : event.target.value)}>
-                  <option value="mixed">Mixed clouds</option>
+                <select className="field-select explore-sort h-10 w-auto rounded-lg text-sm" value={value("sort") || "newest"} onChange={(event) => update("sort", event.target.value === "newest" ? "" : event.target.value)}>
                   <option value="newest">Latest first</option>
                   <option value="oldest">Earliest first</option>
                 </select>
