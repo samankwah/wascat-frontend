@@ -20,7 +20,7 @@ describe("query defaults", () => {
   it("supplies a page size and an order when none is given", () => {
     const query = imageQuerySchema.parse({});
     expect(query.limit).toBe(24);
-    expect(query.sort).toBe("newest");
+    expect(query.sort).toBe("mixed");
   });
 
   it("ignores parameters it does not declare", () => {
