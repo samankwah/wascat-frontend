@@ -38,7 +38,12 @@ export const imageQuerySchema = z.object({
   artifact: z.enum(artifactTypes).optional(),
   from: z.string().date().optional(),
   to: z.string().date().optional(),
-  sort: z.enum(["newest", "oldest"]).default("newest"),
+  /**
+   * Explore opens on "mixed" - one frame from each collection in turn - so the
+   * first page shows the whole archive rather than one sequence. The API's own
+   * default is still "newest".
+   */
+  sort: z.enum(["mixed", "newest", "oldest"]).default("mixed"),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(24),
 });
