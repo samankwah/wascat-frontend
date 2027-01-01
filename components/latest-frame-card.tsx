@@ -1,44 +1,32 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Clock, MapPin } from "lucide-react";
+import { Clock } from "lucide-react";
 import { frameLabel } from "@/lib/format";
-import type { Coordinates, ImageRecord } from "@/lib/types";
+import type { ImageRecord } from "@/lib/types";
 
 const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
-const coordinateLabel = ({ latitude, longitude }: Coordinates) =>
-  `${Math.abs(latitude).toFixed(4)}° ${latitude < 0 ? "S" : "N"}, ${Math.abs(longitude).toFixed(4)}° ${longitude < 0 ? "W" : "E"}`;
 
 /**
  * One recent frame, for the "latest" row on the home page.
  *
  * The layout is fixed - the cloud type as the heading, which frame this is,
- * then station, coordinates and the date - so a row of cards lines up whatever
- * each record holds, and matches the cards on Explore. The cloud type is named
- * once and the station once. Station and time are shown only when the archive
- * actually has them; until the capture team supplies them the rows say so,
- * rather than being filled with a plausible-looking station or clock time.
+ * then the date - so a row of cards lines up whatever each record holds. The
+ * station and its coordinates are deliberately left off the home page. Time is
+ * shown only when the archive actually has it; until then the row says so,
+ * rather than being filled with a plausible-looking clock time.
  */
 export function LatestFrameCard({
   image,
   cloudType,
-  station,
-  stationCoordinates,
   priority = false,
 }: {
   image: ImageRecord;
   cloudType?: string;
-  /** The sequence's station. */
-  station?: string;
-  /** The sequence's station position, used when the frame has none of its own. */
-  stationCoordinates?: Coordinates;
   priority?: boolean;
 }) {
-  const coordinates = image.coordinates ?? stationCoordinates;
   const captured = image.capturedAt ? new Date(image.capturedAt) : undefined;
-  const cloud = cloudType && cloudType !== station ? cloudType : undefined;
-  const heading = cloud ?? frameLabel(image);
+  const heading = cloudType ?? frameLabel(image);
 
   return (
     <article className="group h-full overflow-hidden rounded-xl border border-line bg-white shadow-[0_8px_24px_rgba(16,47,65,.07)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-1 hover:border-on-dark hover:shadow-[0_14px_34px_rgba(16,47,65,.13)] focus-within:-translate-y-1 focus-within:shadow-[0_14px_34px_rgba(16,47,65,.13)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -48,18 +36,11 @@ export function LatestFrameCard({
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
           <h3 className="text-sm font-bold leading-snug text-ink sm:text-base">{heading}</h3>
-          {cloud ? (
+          {cloudType ? (
             <p className="-mt-1 font-mono text-[.62rem] uppercase tracking-wider text-muted-dim sm:text-[.66rem]">
               {frameLabel(image)}
             </p>
           ) : null}
-          <p className={`flex items-center gap-1.5 font-mono text-[.73rem] sm:text-xs ${station ? "text-muted" : "text-muted-soft"}`}>
-            <MapPin size={13} className="shrink-0 text-rose-600" aria-hidden />
-            {station ?? "Station not recorded"}
-          </p>
-          <p className={`font-mono text-[.66rem] sm:text-[.7rem] ${coordinates ? "text-muted" : "text-muted-soft"}`}>
-            {coordinates ? coordinateLabel(coordinates) : "Coordinates not recorded"}
-          </p>
           <p className={`flex items-center gap-1.5 font-mono text-[.73rem] sm:text-xs ${captured ? "text-muted" : "text-muted-soft"}`}>
             <Clock size={13} className="shrink-0" aria-hidden />
             {captured ? `${DATE.format(captured)} · ${TIME.format(captured)} UTC` : "Time not recorded"}
