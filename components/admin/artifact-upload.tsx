@@ -360,7 +360,7 @@ function ArtifactSlot({
       </div>
 
       {attempt?.status === "done" && attempt.result?.measurementCleared ? (
-        <p className="mt-2 flex items-start gap-1.5 border border-line bg-sky-pale px-3 py-2 text-xs leading-5 text-sky-dark">
+        <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-line bg-sky-pale px-3 py-2 text-xs leading-5 text-sky-dark">
           <AlertCircle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
           The cloud cover measured from the previous mask no longer describes this file, so
           it has been cleared. Re-run the pipeline to measure the new one.

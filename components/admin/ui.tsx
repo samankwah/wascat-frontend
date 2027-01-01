@@ -31,7 +31,7 @@ export function Panel({
   as?: "section" | "div" | "article";
 }) {
   return (
-    <Element className={cx("border border-line bg-white", className)}>{children}</Element>
+    <Element className={cx("rounded-xl border border-line bg-white shadow-[0_1px_3px_rgba(16,47,65,.05)]", className)}>{children}</Element>
   );
 }
 
@@ -85,7 +85,7 @@ export function Badge({
     <span
       title={title}
       className={cx(
-        "inline-flex items-center gap-1.5 border px-2 py-0.5 text-[.7rem] font-bold uppercase tracking-[.09em]",
+        "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[.7rem] font-bold uppercase tracking-[.09em]",
         BADGE_TONES[tone],
       )}
     >
@@ -162,7 +162,7 @@ export function EmptyState({
 // ---------------------------------------------------------------------------
 
 export function Facts({ children }: { children: ReactNode }) {
-  return <dl className="divide-y divide-line border-y border-line">{children}</dl>;
+  return <dl className="divide-y divide-line">{children}</dl>;
 }
 
 /**
@@ -199,7 +199,7 @@ export function TableShell({ children }: { children: ReactNode }) {
   // Wide tables scroll inside their own container so the page body never
   // scrolls sideways.
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-b-xl">
       <table className="w-full min-w-[52rem] border-collapse text-sm">{children}</table>
     </div>
   );

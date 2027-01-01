@@ -17,13 +17,13 @@ export default async function LoginPage({
   const { next } = await searchParams;
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-paper px-5 py-16">
+    <div className="flex admin-shell min-h-screen items-center justify-center bg-paper px-5 py-16">
       <div className="w-full max-w-[26rem]">
         <div className="mb-8 flex justify-center">
           <Logo />
         </div>
 
-        <div className="border border-line bg-white p-7 sm:p-9">
+        <div className="rounded-xl border border-line bg-white p-7 sm:p-9">
           <p className="eyebrow text-sky">Archive dashboard</p>
           <h1 className="display mt-2 text-3xl leading-tight">Sign in</h1>
           <p className="mt-3 text-sm leading-6 text-muted">

@@ -237,6 +237,11 @@ textarea {
   background: var(--color-lime);
 }
 
+/* The dashboard rounds its controls to match its panels. */
+.admin-shell :is(.button-primary, .button-secondary, .field-input, .field-select) {
+  border-radius: 0.5rem;
+}
+
 .field-label {
   display: block;
   font-size: 0.7rem;
