@@ -203,8 +203,11 @@ export default async function HomePage() {
       </section>
 
       <section className="container-shell grid gap-8 py-16 md:grid-cols-[1fr_auto] md:items-center md:py-20">
-        <div><p className="eyebrow text-sky">READY TO WORK WITH WASCAT?</p><h2 className="display mt-3 text-4xl">Start with the images, or start with the API.</h2></div>
-        <div className="flex flex-wrap gap-3"><Link href="/explore" className="button-primary">Browse archive <ArrowRight size={16} /></Link><Link href="/api-docs" className="button-secondary">Read API docs</Link></div>
+        <div><p className="eyebrow text-sky">READY TO WORK WITH WASCAT?</p><h2 className="display mt-3 text-4xl">Start with the images.</h2></div>
+        <div className="flex flex-wrap gap-3"><Link href="/explore" className="button-primary">Browse archive <ArrowRight size={16} /></Link>
+          {/* Hidden for now, like the navbar and footer links. The heading read "Start with the images, or start with the API." */}
+          {/* <Link href="/api-docs" className="button-secondary">Read API docs</Link> */}
+        </div>
       </section>
     </>
   );
