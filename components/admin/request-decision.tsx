@@ -91,7 +91,7 @@ export function RequestDecision({ request, defaultDays = 7 }: { request: DataReq
               : "The requester has not been emailed yet."}
           </p>
           {request.lastMailError && !error ? (
-            <p role="alert" className="flex items-start gap-2 border border-danger/40 bg-white px-3 py-2.5 text-sm leading-5 text-danger">
+            <p role="alert" className="flex items-start gap-2 rounded-lg border border-danger/40 bg-white px-3 py-2.5 text-sm leading-5 text-danger">
               <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
               The last email failed: {request.lastMailError}
             </p>
@@ -188,7 +188,7 @@ export function RequestDecision({ request, defaultDays = 7 }: { request: DataReq
 function Feedback({ error, done }: { error: string | null; done: string | null }) {
   if (error)
     return (
-      <p role="alert" className="flex items-start gap-2 border border-danger/40 bg-white px-3 py-2.5 text-sm leading-5 text-danger">
+      <p role="alert" className="flex items-start gap-2 rounded-lg border border-danger/40 bg-white px-3 py-2.5 text-sm leading-5 text-danger">
         <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
         {error}
       </p>

@@ -12,6 +12,7 @@ import {
   PanelHeader,
   ReleaseBadge,
 } from "@/components/admin/ui";
+import { auditHeadline } from "@/lib/admin/audit-labels";
 import { getImage, listAudit } from "@/lib/admin/data";
 import { PERMISSIONS, can, requirePermission } from "@/lib/admin/session";
 import { formatDate, sequenceLabel } from "@/lib/format";
@@ -77,7 +78,7 @@ export default async function AdminImageDetail({
       </div>
 
       {!record.editable ? (
-        <p className="flex items-start gap-2 border border-line bg-sky-pale px-4 py-3 text-sm leading-6 text-sky-dark">
+        <p className="flex items-start gap-2 rounded-lg border border-line bg-sky-pale px-4 py-3 text-sm leading-6 text-sky-dark">
           <Lock size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           This record belongs to release {record.release?.version}, which is{" "}
           {record.release?.status.toLowerCase()}. Published releases are immutable, so
@@ -168,7 +169,7 @@ export default async function AdminImageDetail({
               <img
                 src={record.image}
                 alt={record.alt}
-                className="w-full border border-line bg-line-soft"
+                className="w-full rounded-lg border border-line bg-line-soft"
                 loading="lazy"
               />
               <p className="mt-3 text-xs leading-5 text-muted">{record.alt}</p>
@@ -182,7 +183,7 @@ export default async function AdminImageDetail({
                 {history.map((entry) => (
                   <li key={entry.id} className="px-5 py-3">
                     <p className="text-sm font-medium">
-                      {entry.summary || entry.action}
+                      {auditHeadline(entry)}
                     </p>
                     <p className="mt-1 text-xs text-muted">
                       {entry.actor.email ?? "unknown"} ·{" "}

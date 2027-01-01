@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, ClipboardList, CloudOff, Images, Inbox, Layers3, MapPinOff } from "lucide-react";
-import { Badge, EmptyState, Fact, Facts, Panel, PanelHeader } from "@/components/admin/ui";
+import { Badge, EmptyState, Panel, PanelHeader } from "@/components/admin/ui";
 import { listAudit, listCollections, listDataRequests } from "@/lib/admin/data";
 import { PERMISSIONS, can, requireSession } from "@/lib/admin/session";
+import { auditActionLabel, auditEntityLabel, auditFieldLabel } from "@/lib/admin/audit-labels";
 import { getArchiveStats } from "@/lib/api-client";
+import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Overview" };
 
@@ -36,16 +38,15 @@ export default async function AdminOverview({
           {user.fullName ? `Welcome, ${user.fullName.split(" ")[0]}` : "Overview"}
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-          Everything published here is what the public archive reports. Measurements come
-          from the masks and cannot be edited; what you supply is the provenance a person
-          knows and a pipeline does not.
+          The state of the archive, and what still needs attention. Changes you publish here
+          appear on the public site.
         </p>
       </header>
 
       {denied ? (
         <p
           role="alert"
-          className="border border-danger/40 bg-white px-4 py-3 text-sm leading-6 text-danger"
+          className="rounded-xl border border-danger/40 bg-white px-4 py-3 text-sm leading-6 text-danger"
         >
           That page needs the <code className="font-mono">{denied}</code> permission, which
           your account does not have.
@@ -56,7 +57,7 @@ export default async function AdminOverview({
       {waiting > 0 ? (
         <Link
           href="/admin/requests"
-          className="group flex flex-wrap items-center justify-between gap-3 border border-sky/30 bg-sky-pale px-5 py-4 transition-colors hover:border-sky"
+          className="group flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky/30 bg-sky-pale px-5 py-4 transition-colors hover:border-sky"
         >
           <span className="flex items-center gap-3">
             <Inbox size={18} className="text-sky" aria-hidden="true" />
@@ -82,13 +83,13 @@ export default async function AdminOverview({
           icon={<Layers3 size={18} />}
           label="Segmented"
           value={stats.segmented.toLocaleString()}
-          note="carry a mask and a measurement"
+          note={`${percent(stats.segmented, stats.total)}% have a cloud mask`}
         />
         <Stat
           icon={<CloudOff size={18} />}
           label="Unsegmented"
           value={stats.unsegmented.toLocaleString()}
-          note="report no cover at all"
+          note="no cloud cover measured yet"
         />
         <Stat
           icon={<MapPinOff size={18} />}
@@ -137,28 +138,32 @@ export default async function AdminOverview({
       <div className="grid gap-7 xl:grid-cols-2">
         <Panel>
           <PanelHeader
-            title="What is missing"
-            description="Fields that are empty across the archive."
+            title="Archive completeness"
+            description="How much of the archive has each detail filled in."
           />
-          <div className="px-5">
-            <Facts>
-              <Fact label="Sites">
-                {missingProvenance.length === 0
-                  ? "Every sequence has one"
-                  : `${missingProvenance.length} of ${collections.length} sequences have none`}
-              </Fact>
-              <Fact label="Licences">
-                {missingLicence.length === 0
-                  ? "Every sequence has one"
-                  : `${missingLicence.length} of ${collections.length} sequences have none`}
-              </Fact>
-              <Fact label="Capture times">
-                {stats.hasTimestamps
-                  ? "Recorded"
-                  : "None recorded, so the date filters stay hidden"}
-              </Fact>
-            </Facts>
-          </div>
+          <ul className="grid gap-5 px-5 py-5">
+            <Completeness label="Cloud masks" done={stats.segmented} total={stats.total} unit="frames" />
+            {can(user, PERMISSIONS.catalogRead) ? (
+              <>
+                <Completeness
+                  label="Sites"
+                  done={collections.length - missingProvenance.length}
+                  total={collections.length}
+                  unit="sequences"
+                />
+                <Completeness
+                  label="Licences"
+                  done={collections.length - missingLicence.length}
+                  total={collections.length}
+                  unit="sequences"
+                />
+              </>
+            ) : null}
+            <li className="flex items-baseline justify-between gap-4 text-sm">
+              <span className="font-semibold">Capture times</span>
+              <span className="text-xs text-muted">{stats.hasTimestamps ? "Recorded" : "None recorded yet"}</span>
+            </li>
+          </ul>
         </Panel>
 
         {can(user, PERMISSIONS.auditRead) ? (
@@ -179,24 +184,65 @@ export default async function AdminOverview({
               />
             ) : (
               <ul className="divide-y divide-line">
-                {recent.map((entry) => (
-                  <li key={entry.id} className="px-5 py-3 text-sm">
-                    <p className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-mono text-[.83rem]">{entry.action}</span>
-                      <span className="text-muted">{entry.entityId}</span>
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      {entry.actor.email ?? "unknown"}
-                      {entry.changed.length > 0 ? ` · ${entry.changed.join(", ")}` : ""}
-                    </p>
-                  </li>
-                ))}
+                {recent.map((entry) => {
+                  const entity = auditEntityLabel(entry.entityId);
+                  return (
+                    <li key={entry.id} className="px-5 py-3.5 text-sm">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <p className="font-semibold">
+                          {auditActionLabel(entry.action)}
+                          {entity ? <span className="ml-2 font-mono text-[.8rem] font-normal text-muted">{entity}</span> : null}
+                        </p>
+                        <time dateTime={entry.createdAt} className="text-xs text-muted">
+                          {formatDate(entry.createdAt, true)}
+                        </time>
+                      </div>
+                      <p className="mt-1 break-words text-xs text-muted">
+                        {entry.actor.email ?? "System"}
+                        {entry.changed.length > 0 ? ` changed ${entry.changed.map(auditFieldLabel).join(", ")}` : ""}
+                      </p>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </Panel>
         ) : null}
       </div>
     </div>
+  );
+}
+
+/** A whole percentage that only reads 100 when nothing is left to do. */
+function percent(done: number, total: number) {
+  return total > 0 ? Math.floor((done / total) * 100) : 0;
+}
+
+function Completeness({
+  label,
+  done,
+  total,
+  unit,
+}: {
+  label: string;
+  done: number;
+  total: number;
+  unit: string;
+}) {
+  const share = percent(done, total);
+  return (
+    <li>
+      <div className="flex items-baseline justify-between gap-4 text-sm">
+        <span className="font-semibold">{label}</span>
+        <span className="tabular text-xs text-muted">
+          {done.toLocaleString()} of {total.toLocaleString()} {unit} · {share}%
+        </span>
+      </div>
+      {/* Decorative: the line above already says the same thing in words. */}
+      <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-line-soft">
+        <div className="h-full rounded-full bg-sky" style={{ width: `${share}%` }} />
+      </div>
+    </li>
   );
 }
 
@@ -214,13 +260,20 @@ function Stat({
   tone?: "calm" | "attention";
 }) {
   return (
-    <div className="border border-line bg-white p-5">
-      <div className="flex items-center gap-2 text-muted">
-        <span className={tone === "attention" ? "text-sky" : "text-line-strong"}>{icon}</span>
-        <span className="text-xs font-bold uppercase tracking-[.09em]">{label}</span>
+    <Panel as="div" className="p-5">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-semibold text-muted">{label}</p>
+        <span
+          aria-hidden="true"
+          className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
+            tone === "attention" ? "bg-sky text-white" : "bg-sky-pale text-sky"
+          }`}
+        >
+          {icon}
+        </span>
       </div>
-      <p className="display tabular mt-3 text-3xl leading-none">{value}</p>
-      <p className="mt-2 text-xs leading-5 text-muted">{note}</p>
-    </div>
+      <p className="tabular mt-2 text-3xl font-bold leading-none tracking-tight">{value}</p>
+      <p className="mt-2.5 text-xs leading-5 text-muted">{note}</p>
+    </Panel>
   );
 }

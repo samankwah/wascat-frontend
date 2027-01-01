@@ -3,14 +3,14 @@ import { Skeleton, SkeletonPage } from "@/components/skeleton";
 
 function StatSkeleton() {
   return (
-    <div className="border border-line bg-white p-5">
-      <div className="flex items-center gap-2">
-        <Skeleton className="size-[18px] rounded-full" />
-        <Skeleton className="h-2.5 w-16" />
+    <Panel as="div" className="p-5">
+      <div className="flex items-start justify-between gap-3">
+        <Skeleton className="h-3.5 w-20" />
+        <Skeleton className="size-9 rounded-lg" />
       </div>
-      <Skeleton className="mt-3 h-8 w-20" />
-      <Skeleton className="mt-2 h-2.5 w-28" />
-    </div>
+      <Skeleton className="mt-2 h-8 w-20" />
+      <Skeleton className="mt-2.5 h-2.5 w-28" />
+    </Panel>
   );
 }
 
@@ -33,11 +33,14 @@ export default function AdminOverviewLoading() {
       <div className="grid gap-7 xl:grid-cols-2">
         <Panel>
           <PanelHeader title={<Skeleton className="h-4 w-36" />} description={<Skeleton className="h-3 w-56" />} />
-          <div className="px-5">
-            {Array.from({ length: 3 }, (_, index) => (
-              <div key={index} className="grid gap-1 border-b border-line py-3 last:border-0 sm:grid-cols-[10rem_1fr] sm:gap-4">
-                <Skeleton className="h-2.5 w-16" />
-                <Skeleton className="h-3 w-48" />
+          <div className="grid gap-5 px-5 py-5">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index}>
+                <div className="flex justify-between gap-4">
+                  <Skeleton className="h-3 w-24" />
+                  <Skeleton className="h-3 w-36" />
+                </div>
+                <Skeleton className="mt-2 h-2 w-full rounded-full" />
               </div>
             ))}
           </div>

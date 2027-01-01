@@ -61,7 +61,7 @@ export function LoginForm({ next }: { next?: string }) {
       {error ? (
         <p
           role="alert"
-          className="flex items-start gap-2 border border-danger/40 bg-white px-3 py-2.5 text-sm leading-5 text-danger"
+          className="flex items-start gap-2 rounded-lg border border-danger/40 bg-white px-3 py-2.5 text-sm leading-5 text-danger"
         >
           <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
           {error}

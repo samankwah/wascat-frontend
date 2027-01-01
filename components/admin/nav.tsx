@@ -18,6 +18,7 @@ import {
 import { adminApi } from "@/lib/admin/api";
 import type { AdminUser } from "@/lib/admin/session";
 import { cx } from "@/components/admin/ui";
+import { Logo } from "@/components/logo";
 
 type Item = {
   href: string;
@@ -66,6 +67,13 @@ const GROUPS: { heading: string | null; items: Item[] }[] = [
     ],
   },
 ];
+
+/** Two letters to stand for a person: their initials, or their address's first. */
+function initials(user: AdminUser) {
+  const words = user.fullName?.trim().split(/\s+/) ?? [];
+  const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || user.email)[0];
+  return letters.toUpperCase();
+}
 
 /**
  * `counts` puts a number beside an entry - waiting data requests - so work
@@ -143,10 +151,8 @@ export function AdminNav({ user, counts = {} }: { user: AdminUser; counts?: Reco
   const body = (
     <>
       <div className="px-5 py-6">
-        <Link href="/" className="eyebrow text-sky hover:underline">
-          WASCAT
-        </Link>
-        <p className="display mt-1 text-xl leading-tight">Archive dashboard</p>
+        <Logo />
+        <p className="mt-2 text-xs text-muted">Archive dashboard</p>
       </div>
 
       {/* The only part that scrolls. With six entries it never needs to, but a
@@ -170,7 +176,7 @@ export function AdminNav({ user, counts = {} }: { user: AdminUser; counts?: Reco
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cx(
-                        "relative flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm transition-colors",
+                        "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
                         active
                           ? "bg-sky-pale font-bold text-sky-dark"
                           : "text-muted hover:bg-paper hover:text-ink",
@@ -207,27 +213,46 @@ export function AdminNav({ user, counts = {} }: { user: AdminUser; counts?: Reco
         ))}
       </div>
 
-      <div className="border-t border-line px-5 py-4">
-        <p className="truncate text-sm font-bold">{user.fullName ?? user.email}</p>
-        <p className="mt-0.5 truncate text-xs text-muted">{user.email}</p>
-        <p className="mt-2 flex flex-wrap gap-1">
-          {user.roles.map((role) => (
+      <div className="border-t border-line p-3">
+        <div className="rounded-xl border border-line bg-paper p-3">
+          <div className="flex items-center gap-3">
             <span
-              key={role}
-              className="border border-line bg-paper px-1.5 py-0.5 text-[.65rem] font-bold uppercase tracking-[.09em] text-muted"
+              aria-hidden="true"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky text-sm font-bold text-white"
             >
-              {role}
+              {initials(user)}
             </span>
-          ))}
-        </p>
-        <button
-          type="button"
-          onClick={signOut}
-          className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-muted transition-colors hover:text-danger"
-        >
-          <LogOut size={14} aria-hidden="true" />
-          Sign out
-        </button>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold leading-snug">{user.fullName ?? user.email}</p>
+              {user.fullName ? (
+                <p className="truncate text-xs leading-snug text-muted" title={user.email}>
+                  {user.email}
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5">
+            <p className="flex min-w-0 flex-wrap gap-1">
+              {user.roles.map((role) => (
+                <span
+                  key={role}
+                  className="rounded-full bg-sky-mist px-2.5 py-0.5 text-[.7rem] font-semibold capitalize text-sky-dark"
+                >
+                  {role}
+                </span>
+              ))}
+            </p>
+            <button
+              type="button"
+              onClick={signOut}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-muted transition-colors hover:bg-white hover:text-danger"
+            >
+              <LogOut size={14} aria-hidden="true" />
+              {/* Sized here: the base `button` rule outranks a size on the button. */}
+              <span className="text-[.8rem] font-semibold">Sign out</span>
+            </button>
+          </div>
+        </div>
       </div>
     </>
   );
@@ -236,7 +261,7 @@ export function AdminNav({ user, counts = {} }: { user: AdminUser; counts?: Reco
     <>
       {/* Mobile bar. Sticky so the way back to navigation is always reachable,
           however far down a table of 17,000 records you are. */}
-      <div className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-line bg-white px-5 py-3 lg:hidden">
+      <div className="sticky top-0 z-40 flex w-full items-center justify-between gap-3 border-b border-line bg-white px-5 py-3 lg:hidden">
         <div className="min-w-0">
           <p className="eyebrow text-sky">Dashboard</p>
           <p className="truncate text-sm font-bold">{user.email}</p>
@@ -248,7 +273,7 @@ export function AdminNav({ user, counts = {} }: { user: AdminUser; counts?: Reco
           aria-expanded={open}
           aria-controls="admin-nav-drawer"
           aria-label="Open menu"
-          className="inline-flex size-10 items-center justify-center border border-line transition-colors hover:border-sky hover:bg-sky-pale hover:text-sky"
+          className="inline-flex size-10 items-center justify-center rounded-lg border border-line transition-colors hover:border-sky hover:bg-sky-pale hover:text-sky"
         >
           <Menu size={18} aria-hidden="true" />
         </button>
@@ -291,8 +316,8 @@ export function AdminNav({ user, counts = {} }: { user: AdminUser; counts?: Reco
           aria-modal="true"
           aria-label="Dashboard navigation"
           className={cx(
-            "absolute bottom-0 left-0 top-0 flex w-[min(86vw,17.5rem)] flex-col bg-white shadow-2xl transition-transform duration-200",
-            open ? "translate-x-0" : "-translate-x-full",
+            "absolute bottom-0 left-0 top-0 flex w-[min(86vw,17.5rem)] flex-col bg-white transition-transform duration-200",
+            open ? "translate-x-0 shadow-2xl" : "-translate-x-full",
           )}
         >
           <div className="flex justify-end px-3 pt-3">
@@ -304,7 +329,7 @@ export function AdminNav({ user, counts = {} }: { user: AdminUser; counts?: Reco
                 triggerRef.current?.focus();
               }}
               aria-label="Close menu"
-              className="inline-flex size-10 items-center justify-center border border-line transition-colors hover:border-sky hover:bg-sky-pale hover:text-sky"
+              className="inline-flex size-10 items-center justify-center rounded-lg border border-line transition-colors hover:border-sky hover:bg-sky-pale hover:text-sky"
             >
               <X size={18} aria-hidden="true" />
             </button>

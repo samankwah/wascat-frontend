@@ -35,7 +35,7 @@ export default async function AdminCollections() {
       </header>
 
       {missing > 0 ? (
-        <p className="border border-line bg-sky-pale px-4 py-3 text-sm leading-6 text-sky-dark">
+        <p className="rounded-lg border border-line bg-sky-pale px-4 py-3 text-sm leading-6 text-sky-dark">
           {missing} of {collections.length} sequences are missing a station or a licence. Until
           they have one, their cards show no station, and the archive offers no citation.
         </p>

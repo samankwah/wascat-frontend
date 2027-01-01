@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ClipboardList } from "lucide-react";
 import { EmptyState, Panel, TableShell, Td, Th } from "@/components/admin/ui";
+import { auditActionLabel, auditFieldLabel } from "@/lib/admin/audit-labels";
 import { listAudit } from "@/lib/admin/data";
 import { PERMISSIONS, requirePermission } from "@/lib/admin/session";
 import { formatDate } from "@/lib/format";
@@ -90,7 +91,7 @@ export default async function AdminAudit({
                     {formatDate(entry.createdAt, true)}
                   </Td>
                   <Td>{entry.actor.email ?? <span className="text-muted-dim">system</span>}</Td>
-                  <Td className="font-mono text-[.83rem]">{entry.action}</Td>
+                  <Td>{auditActionLabel(entry.action)}</Td>
                   <Td>
                     <Link
                       href={
@@ -112,7 +113,7 @@ export default async function AdminAudit({
                       <ul className="grid gap-1">
                         {entry.changed.map((field) => (
                           <li key={field} className="text-xs">
-                            <span className="font-bold">{field}</span>
+                            <span className="font-bold">{auditFieldLabel(field)}</span>
                             <span className="text-muted">
                               {" "}
                               {formatValue(entry.before?.[field])} →{" "}

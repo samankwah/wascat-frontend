@@ -28,13 +28,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     : 0;
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="admin-shell min-h-screen bg-paper">
       {/* `items-start` keeps the sidebar from being stretched to the height of
           the content: a stretched flex child has no room to move, which is
           what stops `position: sticky` from doing anything. */}
-      <div className="mx-auto flex w-full max-w-[110rem] flex-col items-start lg:flex-row">
+      <div className="flex w-full flex-col items-start lg:flex-row">
         <AdminNav user={user} counts={{ "/admin/requests": pending }} />
-        <div className="w-full min-w-0 flex-1 px-5 py-7 sm:px-7 lg:px-9 lg:py-9">{children}</div>
+        <div className="w-full min-w-0 flex-1 px-5 py-7 sm:px-7 lg:px-10 lg:py-10">
+          <div className="mx-auto max-w-[88rem]">{children}</div>
+        </div>
       </div>
       <ScrollToTop />
     </div>

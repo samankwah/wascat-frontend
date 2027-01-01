@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { RequestDecision } from "@/components/admin/request-decision";
 import { RequestStatus } from "@/components/admin/request-status";
 import { Fact, Facts, Panel, PanelHeader } from "@/components/admin/ui";
+import { auditHeadline } from "@/lib/admin/audit-labels";
 import { getDataRequest, listAudit } from "@/lib/admin/data";
 import { PERMISSIONS, can, requirePermission } from "@/lib/admin/session";
 import { formatDate } from "@/lib/format";
@@ -86,7 +87,7 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
               <ul className="divide-y divide-line">
                 {history.map((entry) => (
                   <li key={entry.id} className="px-5 py-3">
-                    <p className="text-sm font-medium">{entry.summary || entry.action}</p>
+                    <p className="text-sm font-medium">{auditHeadline(entry)}</p>
                     <p className="mt-1 text-xs text-muted">
                       {entry.actor.email ?? "unknown"} · {formatDate(entry.createdAt, true)}
                     </p>

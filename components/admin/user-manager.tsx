@@ -219,7 +219,7 @@ function OneTimePassword({
       </div>
       <div className="flex flex-wrap items-center gap-3 px-5 py-4">
         <code
-          className="min-w-0 flex-1 break-all border border-line bg-paper px-3 py-2 font-mono text-sm"
+          className="min-w-0 flex-1 break-all rounded-lg border border-line bg-paper px-3 py-2 font-mono text-sm"
           // Announced on appearance: someone using a screen reader needs the
           // value read out, not just placed on the page.
           role="status"
