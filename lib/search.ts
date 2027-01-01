@@ -12,7 +12,19 @@
 import { z } from "zod";
 import { artifactTypes, seasons, timesOfDay } from "./vocab";
 
-export const imageQuerySchema = z.object({
+/**
+ * A GET form submits every control, so "Any" arrives as `oktas=`. Coercing
+ * that to a number gives 0 - a request for clear skies nobody made - so a
+ * blank parameter is treated as one that was never sent.
+ */
+const withoutBlanks = (input: unknown) =>
+  input && typeof input === "object"
+    ? Object.fromEntries(
+        Object.entries(input).filter(([, value]) => typeof value !== "string" || value.trim() !== ""),
+      )
+    : input;
+
+export const imageQuerySchema = z.preprocess(withoutBlanks, z.object({
   q: z.string().trim().max(100).optional(),
   collection: z.string().trim().max(80).optional(),
   release: z.string().trim().max(20).optional(),
@@ -46,7 +58,7 @@ export const imageQuerySchema = z.object({
   sort: z.enum(["mixed", "newest", "oldest"]).default("mixed"),
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(24),
-});
+}));
 
 export type ImageQuery = z.infer<typeof imageQuerySchema>;
 

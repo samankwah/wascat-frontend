@@ -35,6 +35,20 @@ describe("query defaults", () => {
   });
 });
 
+describe("blank parameters", () => {
+  it("reads the home page form's untouched filters as not set", () => {
+    // What the browser sends when every filter is left on "Any".
+    const blank = imageQuerySchema.parse({ q: "", cloudType: "", oktas: "" });
+    expect(blank).toEqual(imageQuerySchema.parse({}));
+    expect(blank).not.toHaveProperty("oktas");
+  });
+
+  it("keeps the filters that were chosen, including a real 0/8", () => {
+    expect(imageQuerySchema.parse({ cloudType: "Cumulus", oktas: "" })).toMatchObject({ cloudType: "Cumulus" });
+    expect(imageQuerySchema.parse({ oktas: "0" }).oktas).toBe(0);
+  });
+});
+
 describe("accepted vocabularies", () => {
   it("accepts every okta on the scale", () => {
     for (const okta of oktaValues) {
