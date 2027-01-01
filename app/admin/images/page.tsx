@@ -20,9 +20,10 @@ export default async function AdminImages({
   const params = await searchParams;
 
   // The same query contract the public Explore uses, so a filter built there
-  // can be pasted here and mean the same thing.
-  const parsed = imageQuerySchema.safeParse({ ...params, limit: PAGE_SIZE });
-  const query = parsed.success ? parsed.data : imageQuerySchema.parse({ limit: PAGE_SIZE });
+  // can be pasted here and mean the same thing. Only the default order
+  // differs: curators work newest first, not through a mix of collections.
+  const parsed = imageQuerySchema.safeParse({ sort: "newest", ...params, limit: PAGE_SIZE });
+  const query = parsed.success ? parsed.data : imageQuerySchema.parse({ sort: "newest", limit: PAGE_SIZE });
   const offset = decodeOffsetCursor(query.cursor);
 
   const [facets, page] = await Promise.all([
