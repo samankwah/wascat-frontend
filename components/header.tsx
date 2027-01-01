@@ -10,7 +10,8 @@ const links = [
   ["Explore", "/explore"],
   ["Collections", "/collections"],
   ["Methods", "/methods"],
-  ["API", "/api-docs"],
+  // Hidden for now; the page is still live. Uncomment to bring the link back.
+  // ["API", "/api-docs"],
   ["Request data", "/request-data"],
   ["About", "/about"],
 ] as const;
